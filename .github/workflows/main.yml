@@ -1,0 +1,28 @@
+name: Build ImmortalWrt
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: 拉取源码
+        uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential libncurses-dev gawk flex bison quilt libssl-dev xsltproc libxml-parser-perl git wget unzip python3 python3-pip
+
+      - name: 更新feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: 载入自定义配置
+        run: cp .config ./
+      
+      - name: 开始编译
+        run: make -j$(nproc) V=s
