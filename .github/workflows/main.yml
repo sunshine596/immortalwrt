@@ -1,0 +1,70 @@
+name: Build ImmortalWrt
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target Device'
+        required: true
+        default: 'cmcc_rax3000m-emmc'
+        type: choice
+        options:
+          - 'cmcc_rax3000m-emmc'
+          - 'cmcc_rax3000m-nand'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Initialization Environment
+      run: |
+        sudo apt update
+        sudo apt install -y build-essential clang flex bison g++ gawk \
+        gettext git libssl-dev libelf-dev libncurses5-dev libsqlite3-dev \
+        libxml-parser-perl lzma lzop patch perl pkg-config python3-dev \
+        rsync unzip zlib1g-dev file wget qemu-utils
+
+    - name: Clone ImmortalWrt
+      run: |
+        git clone https://github.com/immortalwrt/immortalwrt.git
+        cd immortalwrt
+        git checkout openwrt-24.10
+
+    - name: Update Feeds
+      run: |
+        cd immortalwrt
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
+
+    - name: Configure Firmware
+      run: |
+        cd immortalwrt
+        echo "CONFIG_TARGET_mediatek_filogic=y" >> .config
+        echo "CONFIG_TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m-emmc=y" >> .config
+        echo "CONFIG_TARGET_IMAGES_GZIP=y" >> .config
+        echo "CONFIG_PACKAGE_luci=y" >> .config
+        echo "CONFIG_PACKAGE_luci-app-p910nd=y" >> .config
+        echo "CONFIG_PACKAGE_kmod-usb-printer=y" >> .config
+        echo "CONFIG_PACKAGE_luci-app-oaf=y" >> .config
+        make defconfig
+
+    - name: Download Packages
+      run: |
+        cd immortalwrt
+        make download -j$(nproc)
+        find dl -size -1024c -exec ls -l {} \;
+        find dl -size -1024c -exec rm -f {} \;
+
+    - name: Compile Firmware
+      run: |
+        cd immortalwrt
+        make -j$(nproc) V=s
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: immortalwrt-firmware
+        path: immortalwrt/bin/targets/mediatek/filogic/*.itb
