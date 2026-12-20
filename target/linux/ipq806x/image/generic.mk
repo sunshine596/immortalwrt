@@ -133,7 +133,7 @@ define Device/aruba_ap-32x
 	ARTIFACTS := apboot.mbn
 	ARTIFACT/apboot.mbn := append-uboot
 	DEVICE_PACKAGES := ath10k-firmware-qca99x0-ct kmod-i2c-gpio kmod-tpm-i2c-atmel \
-		apboot-aruba-ipq806x
+		apboot-aruba-ipq806x ipq-wifi-aruba_ap-325
 endef
 TARGET_DEVICES += aruba_ap-32x
 
@@ -163,6 +163,7 @@ define Device/asrock_g10
 	KERNEL_SIZE := 5332k
 	DEVICE_PACKAGES := kmod-i2c-gpio ath10k-firmware-qca99x0-ct
 	IMAGE/nand-factory.bin := append-ubi | edimax-header RN67
+	DEFAULT := n
 endef
 TARGET_DEVICES += asrock_g10
 
@@ -413,6 +414,9 @@ define Device/netgear_r7500
 	BOARD_NAME := r7500
 	SUPPORTED_DEVICES += r7500
 	DEVICE_PACKAGES := ath10k-firmware-qca988x-ct
+	DEVICE_COMPAT_VERSION := 2.0
+	DEVICE_COMPAT_MESSAGE := Sysupgrade does not work due to rootfs ubi partition size change. \
+		Use factory image with the TFTP recovery flash routine.
 endef
 TARGET_DEVICES += netgear_r7500
 

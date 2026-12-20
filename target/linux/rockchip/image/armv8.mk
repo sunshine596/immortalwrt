@@ -188,6 +188,15 @@ define Device/friendlyarm_nanopi-m5
 endef
 TARGET_DEVICES += friendlyarm_nanopi-m5
 
+define Device/friendlyarm_nanopi-r28s
+  $(Device/rk3528)
+  DEVICE_VENDOR := FriendlyARM
+  DEVICE_MODEL := NanoPi R28S
+  UBOOT_DEVICE_NAME := nanopi-zero2-rk3528
+  DEVICE_PACKAGES := kmod-button-hotplug kmod-input-adc-keys kmod-r8169
+endef
+TARGET_DEVICES += friendlyarm_nanopi-r28s
+
 define Device/friendlyarm_nanopi-r2c
   $(Device/rk3328)
   DEVICE_VENDOR := FriendlyARM
@@ -216,7 +225,7 @@ define Device/friendlyarm_nanopi-r2s-plus
   $(Device/rk3328)
   DEVICE_VENDOR := FriendlyARM
   DEVICE_MODEL := NanoPi R2S Plus
-  DEVICE_PACKAGES := kmod-usb-net-rtl8152
+  DEVICE_PACKAGES := kmod-rtw88-8822cs kmod-usb-net-rtl8152 wpad-openssl
 endef
 TARGET_DEVICES += friendlyarm_nanopi-r2s-plus
 
@@ -289,10 +298,30 @@ define Device/friendlyarm_nanopi-r76s
   $(Device/rk3576)
   DEVICE_VENDOR := FriendlyARM
   DEVICE_MODEL := NanoPi R76S
-  UBOOT_DEVICE_NAME := generic-rk3576
-  DEVICE_PACKAGES := kmod-r8125 kmod-rtw88-8822cs wpad-openssl
+  DEVICE_PACKAGES := kmod-button-hotplug kmod-input-adc-keys kmod-r8125 kmod-rtw88-8822cs wpad-openssl
 endef
 TARGET_DEVICES += friendlyarm_nanopi-r76s
+
+define Device/friendlyarm_nanopi-zero2
+  $(Device/rk3528)
+  DEVICE_VENDOR := FriendlyARM
+  DEVICE_MODEL := NanoPi Zero2
+  DEVICE_PACKAGES := kmod-rtw88-8822ce wpad-openssl
+endef
+TARGET_DEVICES += friendlyarm_nanopi-zero2
+
+define Device/graperain_g3568-v2
+  $(Device/rk3568)
+  DEVICE_VENDOR := Graperain
+  DEVICE_MODEL := G3568
+  DEVICE_VARIANT := v2
+  DEVICE_DTS := rk3568-graperain-g3568-v2
+  DEVICE_PACKAGES := blkdiscard block-mount kmod-ata-ahci-dwc kmod-nvme kmod-hwmon-pwmfan \
+	kmod-input-adc-keys kmod-rtc-pcf8563 kmod-brcmfmac wpad-openssl \
+	brcmfmac-firmware-4356-sdio brcmfmac-nvram-4356-sdio
+  UBOOT_DEVICE_NAME := graperain-g3568-v2-rk3568
+endef
+TARGET_DEVICES += graperain_g3568-v2
 
 define Device/huake_guangmiao-g4c
   $(Device/rk3399)
